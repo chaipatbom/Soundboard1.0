@@ -1,0 +1,12 @@
+[
+  { "name": "01 Opening - Part I", "file": "BKT-into/01 Opening - Part I.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "02 Opening - Part II", "file": "BKT-into/02 Opening - Part II.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "03 Opening - Part III", "file": "BKT-into/03 Opening - Part III.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "04 Opening - Part IV", "file": "BKT-into/04 Opening - Part IV.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "05 Opening - Part V", "file": "BKT-into/05 Opening - Part V.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "06 Opening - Part VI", "file": "BKT-into/06 Opening - Part VI.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "07 Opening - Part VII", "file": "BKT-into/07 Opening - Part VII.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "08 Opening - Part VIII", "file": "BKT-into/08 Opening - Part VIII.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "09 Opening - Part IX", "file": "BKT-into/09 Opening - Part IX.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "10 Cindereall at the Grave", "file": "BKT-into/10 Cindereall at the Grave.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 }
+]
