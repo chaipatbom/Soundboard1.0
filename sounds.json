@@ -1,5 +1,0 @@
-[
-  { "name": "Kick",  "file": "sounds/kick.mp3",  "start": 0, "end": null, "fadeIn": 0,    "fadeOut": 0.2 },
-  { "name": "Snare", "file": "sounds/snare.mp3", "start": 0, "end": null, "fadeIn": 0,    "fadeOut": 0.2 },
-  { "name": "Laugh", "file": "sounds/laugh.wav", "start": 0, "end": null, "fadeIn": 0.05, "fadeOut": 0.4 }
-]
