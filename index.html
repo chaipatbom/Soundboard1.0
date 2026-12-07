@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soundboard</title>
+<style>
+  :root {
+    --bg: #dde1e7;
+    --pad: #f6f7f9;
+    --pad-edge: #b9c0cb;
+    --ink: #1b2230;
+    --muted: #5d6676;
+    --accent: #2b5cff;
+    --err: #c2331f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161b24;
+      --pad: #232b38;
+      --pad-edge: #3a4558;
+      --ink: #eef1f6;
+      --muted: #94a0b5;
+      --accent: #6c93ff;
+      --err: #ff8a78;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+  header { max-width: 900px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  h1 { font-size: 1.4rem; margin: 0; font-weight: 700; }
+  #status { color: var(--muted); font-size: .85rem; }
+  #grid {
+    max-width: 900px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;
+  }
+  .cell { position: relative; }
+  .pad {
+    width: 100%; aspect-ratio: 1.15; border-radius: 14px;
+    border: 2px solid var(--pad-edge); background: var(--pad); color: var(--ink);
+    font: inherit; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px;
+    box-shadow: 0 4px 0 var(--pad-edge);
+    transition: transform .06s, box-shadow .06s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pad:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pad-edge); }
+  .pad:focus-visible, .gear:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pad.playing { background: var(--accent); border-color: var(--accent); box-shadow: 0 4px 0 rgba(0,0,0,.25); color: #fff; }
+  .pad.error { color: var(--err); font-weight: 500; font-size: .85rem; }
+  .gear {
+    position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%;
+    border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer;
+  }
+  .pad.playing + .gear { color: #fff; }
+  .panel {
+    grid-column: 1 / -1; background: var(--pad); border: 2px solid var(--pad-edge); border-radius: 14px;
+    padding: 16px; display: none;
+  }
+  .panel.open { display: block; }
+  .panel h2 { margin: 0 0 12px; font-size: 1rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
+  input[type=number] {
+    font: inherit; font-size: 1rem; padding: 8px; border-radius: 8px;
+    border: 1.5px solid var(--pad-edge); background: var(--bg); color: var(--ink);
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  button.btn {
+    font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 9px; cursor: pointer;
+    border: 1.5px solid var(--accent); background: transparent; color: var(--accent);
+  }
+  button.btn.main { background: var(--accent); color: #fff; }
+  .hint { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Soundboard</h1>
+  <span id="status">Loading…</span>
+</header>
+<main id="grid"></main>
+
+<script>
+(() => {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const grid = document.getElementById('grid');
+  const statusEl = document.getElementById('status');
+  const buffers = new Map();   // file -> AudioBuffer
+  const active = new Map();    // index -> { src, gain }
+  let sounds = [];
+
+  const KEY = 'soundboard-settings-v1';
+  const readOverrides = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const writeOverrides = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+
+  async function loadBuffer(file) {
+    if (buffers.has(file)) return buffers.get(file);
+    const res = await fetch(file);
+    if (!res.ok) throw new Error('File not found: ' + file);
+    const data = await res.arrayBuffer();
+    const buf = await new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail));
+    buffers.set(file, buf);
+    return buf;
+  }
+
+  function stop(i) {
+    const a = active.get(i);
+    if (!a) return;
+    const t = ctx.currentTime;
+    a.gain.gain.cancelScheduledValues(t);
+    a.gain.gain.setValueAtTime(a.gain.gain.value, t);
+    a.gain.gain.linearRampToValueAtTime(0, t + 0.04);
+    try { a.src.stop(t + 0.05); } catch (e) {}
+    active.delete(i);
+    setPlaying(i, false);
+  }
+
+  function play(i, buffer, s) {
+    stop(i);
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    src.buffer = buffer;
+    src.connect(gain).connect(ctx.destination);
+
+    const start = Math.max(0, Math.min(s.start || 0, buffer.duration - 0.01));
+    const end = Math.min(s.end == null ? buffer.duration : s.end, buffer.duration);
+    const dur = Math.max(0.01, end - start);
+    const fi = Math.min(s.fadeIn || 0, dur);
+    const fo = Math.min(s.fadeOut || 0, dur);
+    const t = ctx.currentTime;
+
+    gain.gain.setValueAtTime(fi > 0 ? 0 : 1, t);
+    if (fi > 0) gain.gain.linearRampToValueAtTime(1, t + fi);
+    if (fo > 0) {
+      gain.gain.setValueAtTime(1, Math.max(t + fi, t + dur - fo));
+      gain.gain.linearRampToValueAtTime(0, t + dur);
+    }
+    src.start(t, start, dur);
+    src.onended = () => { if (active.get(i) && active.get(i).src === src) { active.delete(i); setPlaying(i, false); } };
+    active.set(i, { src, gain });
+    setPlaying(i, true);
+  }
+
+  function setPlaying(i, on) {
+    const el = document.querySelector('[data-pad="' + i + '"]');
+    if (el) el.classList.toggle('playing', on);
+  }
+
+  function settingsFor(i) {
+    const o = readOverrides()[sounds[i].file] || {};
+    return Object.assign({ start: 0, end: null, fadeIn: 0, fadeOut: 0 }, sounds[i], o);
+  }
+
+  async function trigger(i) {
+    await ctx.resume();   // needed on iPhone: first tap unlocks audio
+    if (active.has(i)) { stop(i); return; }
+    const pad = document.querySelector('[data-pad="' + i + '"]');
+    try {
+      const buf = await loadBuffer(sounds[i].file);
+      pad.classList.remove('error');
+      play(i, buf, settingsFor(i));
+    } catch (e) {
+      pad.classList.add('error');
+      pad.textContent = e.message;
+    }
+  }
+
+  function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : Math.max(0, n); }
+
+  function build() {
+    grid.innerHTML = '';
+    sounds.forEach((snd, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const pad = document.createElement('button');
+      pad.className = 'pad'; pad.dataset.pad = i; pad.textContent = snd.name;
+      pad.addEventListener('click', () => trigger(i));
+      const gear = document.createElement('button');
+      gear.className = 'gear'; gear.textContent = '⚙'; gear.setAttribute('aria-label', 'Edit ' + snd.name);
+      cell.append(pad, gear);
+      grid.appendChild(cell);
+
+      const panel = document.createElement('section');
+      panel.className = 'panel';
+      const s = settingsFor(i);
+      panel.innerHTML =
+        '<h2>' + snd.name + '</h2>' +
+        '<div class="fields">' +
+        '<label>Trim start (s)<input type="number" step="0.01" min="0" data-f="start" value="' + s.start + '"></label>' +
+        '<label>Trim end (s)<input type="number" step="0.01" min="0" data-f="end" placeholder="to end" value="' + (s.end == null ? '' : s.end) + '"></label>' +
+        '<label>Fade in (s)<input type="number" step="0.01" min="0" data-f="fadeIn" value="' + s.fadeIn + '"></label>' +
+        '<label>Fade out (s)<input type="number" step="0.01" min="0" data-f="fadeOut" value="' + s.fadeOut + '"></label>' +
+        '</div>' +
+        '<div class="row">' +
+        '<button class="btn main" data-a="preview">Preview</button>' +
+        '<button class="btn" data-a="reset">Reset</button>' +
+        '<button class="btn" data-a="copy">Copy settings</button>' +
+        '</div>' +
+        '<p class="hint">Changes save on this device. To keep them on every device, press Copy settings and paste into sounds.json.</p>';
+      grid.appendChild(panel);
+
+      // place panel directly after its cell by toggling open state
+      gear.addEventListener('click', () => {
+        const open = panel.classList.contains('open');
+        document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open'));
+        if (!open) {
+          panel.classList.add('open');
+          cell.after(panel);
+        }
+      });
+
+      const save = () => {
+        const cur = {};
+        panel.querySelectorAll('input').forEach(inp => {
+          const f = inp.dataset.f;
+          cur[f] = (f === 'end' && inp.value === '') ? null : num(inp.value);
+        });
+        const o = readOverrides(); o[snd.file] = cur; writeOverrides(o);
+      };
+      panel.addEventListener('input', save);
+      panel.addEventListener('click', async (ev) => {
+        const a = ev.target.dataset && ev.target.dataset.a;
+        if (!a) return;
+        if (a === 'preview') { await trigger(i); }
+        if (a === 'reset') {
+          const o = readOverrides(); delete o[snd.file]; writeOverrides(o);
+          const base = Object.assign({ start: 0, end: null, fadeIn: 0, fadeOut: 0 }, snd);
+          panel.querySelectorAll('input').forEach(inp => { const v = base[inp.dataset.f]; inp.value = v == null ? '' : v; });
+        }
+        if (a === 'copy') {
+          const out = sounds.map((x, k) => {
+            const c = settingsFor(k);
+            return { name: x.name, file: x.file, start: c.start, end: c.end, fadeIn: c.fadeIn, fadeOut: c.fadeOut };
+          });
+          const text = JSON.stringify(out, null, 2);
+          try { await navigator.clipboard.writeText(text); ev.target.textContent = 'Copied'; }
+          catch (e) { window.prompt('Copy this into sounds.json:', text); }
+          setTimeout(() => { ev.target.textContent = 'Copy settings'; }, 1500);
+        }
+      });
+    });
+    statusEl.textContent = sounds.length + ' sounds';
+  }
+
+  fetch('sounds.json')
+    .then(r => { if (!r.ok) throw new Error('sounds.json not found'); return r.json(); })
+    .then(list => { sounds = list; build(); })
+    .catch(e => { statusEl.textContent = e.message; });
+})();
+</script>
+</body>
+</html>
