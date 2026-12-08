@@ -40,9 +40,3 @@
   { "name": "38 Curtain Music", "file": "BKT-into/38 Curtain Music.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "39 Children Will Listen/Not While I'm Around", "file": "BKT-into/39 Children Will Listen/Not While I'm Around.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 }
 ]
-```[cite: 1]
-
-<ElicitationsGroup message="If you need adjustments to this playlist JSON:">
-  <Elicitation label="Fix track 39 slash" query="Can you adjust the file path for track 39 so the slash doesn't break the folder path?"/>
-  <Elicitation label="Clean up typos" query="Can you fix spelling typos in the track names while keeping the exact mp3 filenames?"/>
-</ElicitationsGroup>
