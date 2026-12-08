@@ -139,6 +139,11 @@
     <span class="track"></span>
     <span id="multiText">Multitrack off</span>
   </label>
+  <label class="switch">
+    <input type="checkbox" id="autoplay" role="switch">
+    <span class="track"></span>
+    <span id="autoplayText">Auto-next off</span>
+  </label>
   <button class="btn" id="prev">◀ Prev</button>
   <button class="btn main" id="next">Next ▶</button>
   <button class="btn" id="stopall">Stop all</button>
@@ -165,8 +170,11 @@
   const statusEl = document.getElementById('status');
   const multiEl = document.getElementById('multi');
   const multiText = document.getElementById('multiText');
+  const autoEl = document.getElementById('autoplay');
+  const autoText = document.getElementById('autoplayText');
   const buffers = new Map();   // key -> AudioBuffer
   const active = new Map();    // index -> { src, gain, t0, dur }
+  const manualStop = new Set();// tracks pad indices stopped intentionally
   const FADE_PREV = 0.6;       // seconds, fade-out of previous track when multitrack is off
   let jsonSounds = [];
   let localSounds = [];
@@ -190,6 +198,16 @@
   multiEl.addEventListener('change', () => {
     syncMulti();
     try { localStorage.setItem(MKEY, multiEl.checked ? '1' : '0'); } catch (e) {}
+  });
+
+  // auto-next toggle is remembered
+  const AKEY = 'soundboard-autoplay';
+  try { autoEl.checked = localStorage.getItem(AKEY) === '1'; } catch (e) {}
+  const syncAuto = () => { autoText.textContent = autoEl.checked ? 'Auto-next on' : 'Auto-next off'; };
+  syncAuto();
+  autoEl.addEventListener('change', () => {
+    syncAuto();
+    try { localStorage.setItem(AKEY, autoEl.checked ? '1' : '0'); } catch (e) {}
   });
 
   /* ---------- IndexedDB for sounds added on this device ---------- */
@@ -263,6 +281,7 @@
   function stop(i, fade = 0.04) {
     const a = active.get(i);
     if (!a) return;
+    manualStop.add(i);
     const t = ctx.currentTime;
     a.gain.gain.cancelScheduledValues(t);
     a.gain.gain.setValueAtTime(a.gain.gain.value, t);
@@ -275,6 +294,7 @@
 
   function play(i, buffer, s) {
     stop(i);
+    manualStop.delete(i);
     const src = ctx.createBufferSource();
     const gain = ctx.createGain();
     src.buffer = buffer;
@@ -296,7 +316,16 @@
     src.start(t, start, dur);
     src.onended = () => {
       const a = active.get(i);
-      if (a && a.src === src) { active.delete(i); setPlaying(i, false); }
+      const wasManual = manualStop.has(i);
+      manualStop.delete(i);
+      if (a && a.src === src) {
+        active.delete(i);
+        setPlaying(i, false);
+        if (!wasManual && !paused && view === 'board' && autoEl.checked && sounds.length > 1) {
+          const nextIdx = (i + 1) % sounds.length;
+          playNew(nextIdx);
+        }
+      }
     };
     active.set(i, { src, gain, t0: t, dur });
     setPlaying(i, true);
