@@ -1,5 +1,5 @@
 [
- { "name": "01 Opening - Part I", "file": "intothewoodGUIDE/01 Opening - Part I.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "01 Opening - Part I", "file": "intothewoodGUIDE/01 Opening - Part I.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "02 Opening - Part II", "file": "intothewoodGUIDE/02 Opening - Part II.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "03 Opening - Part III", "file": "intothewoodGUIDE/03 Opening - Part III.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "04 Opening - Part IV", "file": "intothewoodGUIDE/04 Opening - Part IV.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
@@ -8,13 +8,13 @@
   { "name": "07 Opening - Part VII", "file": "intothewoodGUIDE/07 Opening - Part VII.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "08 Opening - Part VIII", "file": "intothewoodGUIDE/08 Opening - Part VIII.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "09 Opening - Part IX", "file": "intothewoodGUIDE/09 Opening - Part IX.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
-  { "name": "10 Cindereall at the Grave", "file": "intothewoodGUIDE/10 Cindereall at the Grave.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "10 Cinderella at the Grave", "file": "intothewoodGUIDE/10 Cindereall at the Grave.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "11 Hello Little Girl", "file": "intothewoodGUIDE/11 Hello Little Girl.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "12 After-Hello Little Girl", "file": "intothewoodGUIDE/12 After-Hello Little Girl.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
-  { "name": "13 I Guess This is Goodbyw_Maybe They_re Magic", "file": "intothewoodGUIDE/13 I Guess This is Goodbyw_Maybe They_re Magic.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
-  { "name": "15 Baker_s Response", "file": "intothewoodGUIDE/15 Baker_s Response.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "13 I Guess This is Goodbye - Maybe They're Magic", "file": "intothewoodGUIDE/13 I Guess This is Goodbyw_Maybe They_re Magic.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "15 Baker's Response", "file": "intothewoodGUIDE/15 Baker_s Response.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "16 I Know Things Now", "file": "intothewoodGUIDE/16 I Know Things Now.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
-  { "name": "17 Jack_s Mother", "file": "intothewoodGUIDE/17 Jack_s Mother.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
+  { "name": "17 Jack's Mother", "file": "intothewoodGUIDE/17 Jack_s Mother.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "18 Cinderella Coming From the Ball", "file": "intothewoodGUIDE/18 Cinderella Coming From the Ball.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "19 A Very Nice Prince", "file": "intothewoodGUIDE/19 A Very Nice Prince.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "20 Giants in the Sky", "file": "intothewoodGUIDE/20 Giants in the Sky.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
@@ -35,6 +35,5 @@
   { "name": "35 Finale - Part IV", "file": "intothewoodGUIDE/35 Finale - Part IV.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "36 Finale - Part V", "file": "intothewoodGUIDE/36 Finale - Part V.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "37 Finale - Part VI", "file": "intothewoodGUIDE/37 Finale - Part VI.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
-  { "name": "38 Curtain Music", "file": "intothewoodGUIDE/38 Curtain Music.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 
-   }
+  { "name": "38 Curtain Music", "file": "intothewoodGUIDE/38 Curtain Music.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 }
 ]
