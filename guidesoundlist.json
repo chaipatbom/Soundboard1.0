@@ -35,5 +35,6 @@
   { "name": "35 Finale - Part IV", "file": "intothewoodGUIDE/35 Finale - Part IV.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "36 Finale - Part V", "file": "intothewoodGUIDE/36 Finale - Part V.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
   { "name": "37 Finale - Part VI", "file": "intothewoodGUIDE/37 Finale - Part VI.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 },
-  { "name": "38 Curtain Music", "file": "intothewoodGUIDE/38 Curtain Music.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 }
+  { "name": "38 Curtain Music", "file": "intothewoodGUIDE/38 Curtain Music.mp3", "start": 0, "end": null, "fadeIn": 0, "fadeOut": 0.2 
+   }
 ]
